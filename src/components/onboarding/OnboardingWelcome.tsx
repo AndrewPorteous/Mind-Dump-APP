@@ -110,7 +110,7 @@ export function OnboardingWelcome({ returning = false }: OnboardingWelcomeProps)
           </ZenButton>
 
           <button
-            onClick={() => setStep('save-progress')}
+            onClick={() => setStep('auth-signin')}
             className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors py-2"
           >
             Already have an account? <span className="text-primary font-medium">Sign in</span>

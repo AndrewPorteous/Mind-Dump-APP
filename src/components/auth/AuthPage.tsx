@@ -23,7 +23,7 @@ interface AuthPageProps {
 }
 
 export function AuthPage({ onBack, onSuccess, defaultMode = 'signup' }: AuthPageProps) {
-  const { signUp, signIn } = useAuth();
+  const { signUp, signIn, resetPassword } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup'>(defaultMode);
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -49,8 +49,14 @@ export function AuthPage({ onBack, onSuccess, defaultMode = 'signup' }: AuthPage
     }
 
     setIsLoading(true);
-    const { error } = await signUp(email, password, firstName);
+    const { data, error } = await signUp(email, password, firstName);
     setIsLoading(false);
+
+    if (!error && data?.session) {
+      // Email confirmation is off on this project: the account is live already.
+      onSuccess?.();
+      return;
+    }
 
     if (error) {
       if (error.message.includes('already registered')) {
@@ -65,6 +71,26 @@ export function AuthPage({ onBack, onSuccess, defaultMode = 'signup' }: AuthPage
       type: 'success', 
       text: 'Check your email for a confirmation link to complete your registration.' 
     });
+  };
+
+  const [forgotLoading, setForgotLoading] = useState(false);
+
+  const handleForgotPassword = async () => {
+    setErrors({});
+    setMessage(null);
+    const parsed = z.string().email().safeParse(email.trim());
+    if (!parsed.success) {
+      setErrors({ email: 'Enter the email you signed up with, then tap this again.' });
+      return;
+    }
+    setForgotLoading(true);
+    const { error } = await resetPassword(email.trim());
+    setForgotLoading(false);
+    if (error) {
+      setMessage({ type: 'error', text: error.message });
+      return;
+    }
+    setMessage({ type: 'success', text: 'Check your email for a link to set a new password.' });
   };
 
   const handleSignIn = async (e: React.FormEvent) => {
@@ -203,6 +229,20 @@ export function AuthPage({ onBack, onSuccess, defaultMode = 'signup' }: AuthPage
               }`}
             >
               <p className="text-sm">{message.text}</p>
+            </div>
+          )}
+
+          {/* Forgot password (sign-in only) */}
+          {mode === 'signin' && (
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={handleForgotPassword}
+                disabled={forgotLoading}
+                className="text-sm text-muted-foreground underline hover:text-foreground transition-colors disabled:opacity-60"
+              >
+                {forgotLoading ? 'Sending...' : 'Forgot your password?'}
+              </button>
             </div>
           )}
 
