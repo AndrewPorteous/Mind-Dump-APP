@@ -106,7 +106,7 @@ export function Dashboard() {
           </button>
           <div className="flex-1 min-w-0">
             <h1 className="text-2xl font-bold text-foreground">
-              Hey, {user?.firstName || 'there'} 👋
+              Hey, {user?.firstName || 'there'}
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
               {accessChecking ? '\u00a0' : onTrial ? `Free trial · ${trialTimeLeft(trialEndsAt)}` : accessReason === 'owner' ? 'Full access' : 'Premium'}
