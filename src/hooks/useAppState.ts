@@ -151,9 +151,34 @@ export function useAppState() {
         // so items sorted as a guest are not lost. Never done when the cloud already has data,
         // so items deleted on another device are not brought back.
         if (cloudItems.length === 0 && cloudTasks.length === 0) {
-          const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-          (local.mindDumpItems || []).forEach((i: MindDumpItem) => saveMindDumpItem({ ...i, createdAt: new Date(i.createdAt) }));
-          (local.tasks || []).forEach((t: Task) => saveTask({ ...t, createdAt: new Date(t.createdAt) }));
+          try {
+            const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            (local.mindDumpItems || []).forEach((i: MindDumpItem) => saveMindDumpItem({ ...i, createdAt: new Date(i.createdAt) }));
+            (local.tasks || []).forEach((t: Task) => saveTask({ ...t, createdAt: new Date(t.createdAt) }));
+            (local.goals || []).forEach((g: Goal) => saveGoal({
+              ...g,
+              createdAt: new Date(g.createdAt),
+              targetDate: g.targetDate ? new Date(g.targetDate) : undefined,
+            }));
+            if (local.wheelScores) saveWheelScores(local.wheelScores);
+            if (local.purposeAnswers || local.purposeStatement || local.selectedValues10 || local.selectedValues5 || local.rankedValues) {
+              saveAlignmentData({
+                purposeAnswers: local.purposeAnswers || {},
+                purposeStatement: local.purposeStatement || '',
+                selectedValues10: local.selectedValues10 || [],
+                selectedValues5: local.selectedValues5 || [],
+                rankedValues: local.rankedValues || [],
+              });
+            }
+            (local.monthlyPlans || []).forEach((p: MonthlyPlan) => savePlan('monthly', `${p.year}-${p.month}`, { ...p, createdAt: new Date(p.createdAt) }));
+            (local.weeklyPlans || []).forEach((p: WeeklyPlan) => savePlan('weekly', `${p.year}-W${p.week}`, { ...p, createdAt: new Date(p.createdAt) }));
+            (local.dailyPlans || []).forEach((p: DailyPlan) => savePlan('daily', p.date, { ...p, createdAt: new Date(p.createdAt) }));
+            if (local.saversConfig || local.saversProgress) {
+              saveSaversData(local.saversConfig || DEFAULT_SAVERS_CONFIG, local.saversProgress || {});
+            }
+          } catch (migrationError) {
+            console.error('Error moving guest work into the new account:', migrationError);
+          }
         }
 
         setState(prev => ({

@@ -45,7 +45,7 @@ export function PremiumGate({ children, feature, preview = false }: PremiumGateP
           {FEATURE_NAMES[feature]} is part of Mental Clarity
         </h3>
         <p className="text-sm text-muted-foreground mb-6 max-w-xs">
-          One-time €3.33 unlocks the app, or get it with the €5.55 Complete System.
+          One-time €3.33 unlocks the app.
         </p>
         <ZenButton onClick={() => setStep('premium-overview')} className="max-w-xs">
           <Sparkles className="w-4 h-4 mr-2" />

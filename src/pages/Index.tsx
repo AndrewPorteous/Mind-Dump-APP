@@ -13,6 +13,8 @@ import { TimeMatrix } from '@/components/time-matrix/TimeMatrix';
 import { ClarityCheck } from '@/components/onboarding/ClarityCheck';
 import { TimeMatrixIntro } from '@/components/time-matrix/TimeMatrixIntro';
 import { AuthPage } from '@/components/auth/AuthPage';
+import { ResetPasswordPage } from '@/components/auth/ResetPasswordPage';
+import type { AppStep } from '@/types';
 import { EmailTipsConsent } from '@/components/email/EmailTipsConsent';
 import { Paywall } from '@/components/paywall/Paywall';
 import { Dashboard } from '@/components/dashboard/Dashboard';
@@ -39,6 +41,25 @@ import { PremiumOverview } from '@/components/premium/PremiumOverview';
 import { Loader2 } from 'lucide-react';
 import { AlchemistBadge } from '@/components/ui/Logo';
 
+/** Direct links that open the account screens, so the post-payment email can point at a real URL. */
+const ROUTE_STEPS: Record<string, AppStep> = {
+  '/signin': 'auth-signin',
+  '/signup': 'auth-signup',
+  '/auth': 'auth-signup',
+  '/reset-password': 'reset-password',
+};
+
+/** Screens that only make sense for a signed-in user. A signed-out visitor is sent back to the start. */
+const ACCOUNT_ONLY_STEPS: AppStep[] = [
+  'dashboard', 'settings', 'learn-system', 'premium-overview', 'paywall', 'email-consent',
+  'purpose-intro', 'purpose-questions', 'purpose-summary',
+  'values-select', 'values-narrow', 'values-rank',
+  'wheel-intro', 'wheel-scores', 'wheel-chart',
+  'goals-intro', 'goals-create', 'goals-summary',
+  'planning-monthly', 'planning-weekly', 'planning-daily',
+  'savers-setup', 'savers-daily',
+];
+
 const ONBOARDING_STEPS = [
   'onboarding-welcome',
   'onboarding-how',
@@ -52,6 +73,32 @@ function AppContent() {
   const { recordTransition, getTransitionClass } = usePageTransition();
   const prevStepRef = useRef(currentStep);
   const [transitionKey, setTransitionKey] = useState(0);
+  const routeStepRef = useRef<AppStep | null>(ROUTE_STEPS[window.location.pathname] ?? null);
+  const routeAppliedRef = useRef(false);
+
+  // A direct link (/signin, /signup, /auth, /reset-password) opens the account screen even if this
+  // browser remembers a half-finished guest session.
+  useEffect(() => {
+    if (loading || !routeStepRef.current || routeAppliedRef.current) return;
+    routeAppliedRef.current = true;
+    if (isAuthenticated && routeStepRef.current !== 'reset-password') {
+      setStep('dashboard');
+    } else {
+      setStep(routeStepRef.current);
+    }
+  }, [loading, isAuthenticated, setStep]);
+
+  // Signed out but localStorage still points at an account-only screen: back to the start,
+  // where "Sign in" and "Create account" are visible.
+  useEffect(() => {
+    if (loading || isAuthenticated) return;
+    if (ACCOUNT_ONLY_STEPS.includes(currentStep)) setStep('onboarding-welcome');
+  }, [loading, isAuthenticated, currentStep, setStep]);
+
+  const finishAuth = () => {
+    if (ROUTE_STEPS[window.location.pathname]) window.history.replaceState({}, '', '/');
+    setStep('dashboard');
+  };
 
   // Track step changes for page transitions
   useEffect(() => {
@@ -100,6 +147,12 @@ function AppContent() {
           onSuccess={() => setStep('dashboard')} 
           defaultMode="signup"
         />;
+      case 'auth-signup':
+        return <AuthPage onBack={() => setStep('onboarding-welcome')} onSuccess={finishAuth} defaultMode="signup" />;
+      case 'auth-signin':
+        return <AuthPage onBack={() => setStep('onboarding-welcome')} onSuccess={finishAuth} defaultMode="signin" />;
+      case 'reset-password':
+        return <ResetPasswordPage onDone={() => { if (ROUTE_STEPS[window.location.pathname]) window.history.replaceState({}, '', '/'); setStep('auth-signin'); }} />;
       case 'email-consent': return <EmailTipsConsent />;
       case 'paywall': return <Paywall />;
       case 'dashboard': return <Dashboard />;
