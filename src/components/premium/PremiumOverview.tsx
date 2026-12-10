@@ -141,10 +141,16 @@ export function PremiumOverview() {
 
       {/* Actions */}
       <div className="pb-8 space-y-2">
-        <ZenButton onClick={() => { if (MIND_DUMP_CHECKOUT_URL) window.open(MIND_DUMP_CHECKOUT_URL, '_blank', 'noopener'); }}>
-          <Sparkles className="w-4 h-4 mr-2" />
-          Unlock for €3.33
-        </ZenButton>
+        {MIND_DUMP_CHECKOUT_URL ? (
+          <ZenButton onClick={() => window.open(MIND_DUMP_CHECKOUT_URL, '_blank', 'noopener')}>
+            <Sparkles className="w-4 h-4 mr-2" />
+            Unlock for €3.33
+          </ZenButton>
+        ) : (
+          <p className="text-sm text-muted-foreground text-center" role="status">
+            Payment is not available right now. Please try again later.
+          </p>
+        )}
         <button
           onClick={() => setStep('dashboard')}
           className="zen-button-ghost w-full text-sm"

@@ -29,10 +29,14 @@ export function AccessLocked({ onRecheck, onSignOut, restoring, message, reason 
         </p>
       </div>
       <div className="space-y-3 max-w-xs mx-auto">
-        {MIND_DUMP_CHECKOUT_URL && (
+        {MIND_DUMP_CHECKOUT_URL ? (
           <ZenButton onClick={() => window.open(MIND_DUMP_CHECKOUT_URL, '_blank', 'noopener')}>
             {expired ? 'Unlock for €3.33' : 'Get access'}
           </ZenButton>
+        ) : (
+          <p className="text-sm text-muted-foreground text-center" role="status">
+            Payment is not available right now. Please try again later.
+          </p>
         )}
         <ZenButton variant="secondary" onClick={onRecheck} disabled={restoring}>
           {restoring ? 'Checking...' : 'I already purchased, restore access'}
