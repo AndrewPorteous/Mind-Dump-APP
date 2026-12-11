@@ -153,7 +153,7 @@ export function MindDumpSort() {
   const quadrantInfo = (q: Quadrant) => QUADRANTS.find((x) => x.id === q)!;
 
   return (
-    <div className="screen-container-scroll pb-28">
+    <div className="screen-container-scroll pb-44">
       {/* Header */}
       <div className="pt-6 pb-3 animate-fade-in">
         <div className="flex items-center justify-between mb-3">
@@ -342,10 +342,14 @@ export function MindDumpSort() {
       )}
 
       {/* Sticky continue */}
-      <div className="fixed left-0 right-0 z-40 px-5" style={{ bottom: 'calc(4.75rem + var(--safe-area-inset-bottom, 0px))' }}>
+      <div className="bottom-action-bar">
         <div className="max-w-md mx-auto">
           <ZenButton onClick={handleContinue} disabled={assignedCount === 0} className="gap-2">
-            {remaining.length === 0 ? 'Open my Time Matrix' : `Save ${assignedCount} & open Matrix`}
+            {remaining.length === 0
+              ? 'Open my Time Matrix'
+              : assignedCount === 0
+                ? 'Save & open Matrix'
+                : `Save ${assignedCount} & open Matrix`}
             <ArrowRight className="w-4 h-4" />
           </ZenButton>
         </div>

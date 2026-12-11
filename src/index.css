@@ -260,7 +260,7 @@
 
   /* ====== Buttons - Native feel ====== */
   .zen-button-primary {
-    @apply w-full text-primary-foreground rounded-2xl py-4 font-semibold tracking-wide transition-all active:scale-[0.97] text-center flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 hover:brightness-110;
+    @apply w-full text-primary-foreground rounded-2xl py-4 font-semibold tracking-wide transition-all active:scale-[0.97] text-center flex items-center justify-center disabled:brightness-[0.62] disabled:saturate-[0.6] disabled:cursor-not-allowed disabled:active:scale-100 hover:brightness-110;
     background: var(--gold-gradient);
     box-shadow: var(--gold-glow), inset 0 1px 0 hsl(45 90% 85% / 0.6);
   }
@@ -271,6 +271,16 @@
 
   .zen-button-ghost {
     @apply text-muted-foreground hover:text-foreground transition-colors py-2;
+  }
+
+  /* Floating action bar that sits just above the bottom nav.
+     Solid, so content scrolling underneath never shows through the button. */
+  .bottom-action-bar {
+    @apply fixed left-0 right-0 z-40 px-5 pt-3 pb-3;
+    bottom: calc(4.75rem + var(--safe-area-inset-bottom, 0px));
+    background: hsl(228 62% 8%);
+    border-top: 1px solid hsl(var(--primary) / 0.18);
+    box-shadow: 0 -10px 24px -16px hsl(228 80% 2% / 0.95);
   }
 
   /* ====== Alchemist Path brand pieces ====== */

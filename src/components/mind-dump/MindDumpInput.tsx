@@ -232,7 +232,7 @@ export function MindDumpInput() {
   const canContinue = activeItems.length > 0 || inputText.trim().length > 0;
 
   return (
-    <div className="screen-container-scroll pb-28">
+    <div className="screen-container-scroll pb-44">
       {/* Top bar */}
       <div className="flex items-center justify-between pt-6 pb-2">
         <button
@@ -466,7 +466,7 @@ export function MindDumpInput() {
       )}
 
       {/* Sticky action */}
-      <div className="fixed left-0 right-0 z-40 px-5" style={{ bottom: 'calc(4.75rem + var(--safe-area-inset-bottom, 0px))' }}>
+      <div className="bottom-action-bar">
         <div className="max-w-md mx-auto">
           <ZenButton onClick={handleContinue} disabled={!canContinue} className="gap-2">
             {activeItems.length > 0 ? `Sort my ${activeItems.length} thought${activeItems.length !== 1 ? 's' : ''}` : 'Sort my thoughts'}

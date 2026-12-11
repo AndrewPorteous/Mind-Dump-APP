@@ -63,6 +63,7 @@ export function useAppAccess() {
     setRestoring(true);
     setRestoreMessage(null);
     const { data, error } = await supabase.functions.invoke('sync-entitlement', { body: {} });
+    try { await supabase.functions.invoke('app-emails', { body: {} }); } catch { /* never blocks restore */ }
     await refresh();
     if (error || !data?.ok) setRestoreMessage('We could not check right now. Please try again in a minute.');
     else if (!data.access && data.definitive === false) setRestoreMessage('We could not fully verify your purchase yet. Please try again in a few minutes.');
@@ -85,6 +86,9 @@ export function useAppAccess() {
     setLastAuto(Date.now());
     try {
       const { data } = await supabase.functions.invoke('sync-entitlement', { body: {} });
+      // Transactional emails: welcome (once per account) and after-payment (once per purchase).
+      // Both are guarded server-side, so calling this on every load is safe.
+      try { await supabase.functions.invoke('app-emails', { body: {} }); } catch { /* never blocks access */ }
       if (data?.ok && data.access) await refresh();
     } catch {
       /* ignore: trial or lock state is unchanged */
